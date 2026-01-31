@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  quality-gate:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci || npm install
+
+  build-and-test:
+    needs: quality-gate
+    name: Build & Test (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [client, backend]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci || npm install
+
+      - name: Build ${{ matrix.package }}
+        run: npx turbo run build --filter=${{ matrix.package }}
+
+      - name: Run Tests ${{ matrix.package }}
+        run: npx turbo run test --filter=${{ matrix.package }}
+        env:
+          DATABASE_URL: postgresql://postgres:password@localhost:5432/db
+          PORT: 4000
+          NODE_ENV: test

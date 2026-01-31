@@ -1,0 +1,23 @@
+MSG_FILE=$1
+MSG=$(head -n 1 "$MSG_FILE")
+
+PATTERN='^(feat|fix|chore|refactor|test|docs)\((BE|FE)-[0-9]+(,(BE|FE)-[0-9]+)*\): .+'
+
+echo "Checking commit message format..."
+
+if ! echo "$MSG" | grep -Eq "$PATTERN"; then
+  echo ""
+  echo "INVALID COMMIT MESSAGE"
+  echo "-------------------------"
+  echo "Your message: $MSG"
+  echo ""
+  echo "Expected format:"
+  echo "  feat(BE-123): Implement health api endpoint"
+  echo "  fix(FE-45,BE-12): fix auth header"
+  echo ""
+  echo "Allowed types: feat | fix | chore | refactor | test | docs"
+  echo "-------------------------"
+  exit 1
+fi
+
+echo "Commit message format valid"

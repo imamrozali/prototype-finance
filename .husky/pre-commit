@@ -1,0 +1,7 @@
+echo "Step 1: Running Lint..."
+npx turbo run lint --filter=[HEAD]
+
+echo "Step 2: Running Tests..."
+npx turbo run test --filter=[HEAD]
+
+echo "Thanks you, All checks passed!"
