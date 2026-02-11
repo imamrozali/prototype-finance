@@ -1,8 +1,10 @@
 import { defineConfig } from "drizzle-kit";
-import { env } from "./src/env";
+import { getEnv } from "./src/core/config/env";
+
+const env = getEnv();
 
 export default defineConfig({
-  schema: "./src/db/schema.ts",
+  schema: "./src/db/schema/**/*.ts",
   out: "./drizzle",
   dialect: "postgresql",
   dbCredentials: {
