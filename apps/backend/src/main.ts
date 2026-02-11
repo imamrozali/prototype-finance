@@ -1,6 +1,7 @@
-import app from "./app";
-import { env } from "./env";
+import app from "@/app";
+import { getEnv } from "@config/env";
 
+const env = getEnv();
 const PORT = env.PORT || 4000;
 
 const server = app.listen(PORT, () => {

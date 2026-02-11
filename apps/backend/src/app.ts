@@ -1,14 +1,16 @@
-import express, { Request, Response } from "express";
+import express, { Application } from "express";
+import { applyMiddlewares } from "@core/http/middleware";
+import router from "@/routes";
+import { errorHandler } from "@core/http/middleware/errorHandler";
+import swaggerRoutes from "@core/http/swaggerRoutes";
 
-const app = express();
+const app: Application = express();
 
-app.use(express.json());
+applyMiddlewares(app);
 
-app.get("/health", (req: Request, res: Response) => {
-  res.status(200).json({
-    message: "Backend is running",
-    timestamp: new Date().toISOString(),
-  });
-});
+app.use("/docs", swaggerRoutes);
+app.use("/api", router);
+
+app.use(errorHandler);
 
 export default app;
